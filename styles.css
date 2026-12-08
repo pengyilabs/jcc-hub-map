@@ -738,7 +738,28 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  margin-top: 8px;
+}
+
+.plan-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   margin-top: 16px;
+}
+
+.plan-toolbar-label {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.plan-all {
+  padding: 4px 9px;
+  font-size: 9px;
 }
 
 .plan-card {
@@ -763,6 +784,13 @@ h1 {
   align-items: center;
   gap: 10px;
   min-width: 0;
+}
+
+.plan-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
 }
 
 .plan-id {
@@ -809,6 +837,44 @@ h1 {
 .plan-money strong {
   font-size: 15px;
   color: var(--trace);
+}
+
+.plan-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.plan-toggle:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.plan-toggle .chev {
+  display: block;
+  font-size: 11px;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+.plan-card.is-collapsed .plan-toggle .chev {
+  transform: rotate(-90deg);
+}
+
+.plan-card.is-collapsed .plan-grid {
+  display: none;
+}
+
+.plan-card.is-collapsed .plan-head {
+  border-bottom: 0;
 }
 
 .plan-grid {
@@ -915,7 +981,7 @@ h1 {
   color: #fff;
 }
 
-.plan-total span {
+.plan-total-label {
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -923,15 +989,66 @@ h1 {
   opacity: 0.65;
 }
 
-.plan-total strong {
+.plan-total-note {
+  font-size: 9.5px;
+  opacity: 0.7;
+}
+
+.plan-total-amount {
+  margin-left: auto;
   font-size: 19px;
+  font-weight: 800;
   letter-spacing: -0.02em;
 }
 
-.plan-total small {
-  margin-left: auto;
-  font-size: 9px;
-  opacity: 0.7;
+.plan-outcomes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.outcome {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.outcome.early {
+  background: #eef7f2;
+  border-color: #cfe6da;
+}
+
+.outcome.late {
+  background: #fdf1f0;
+  border-color: #f0d3d0;
+}
+
+.outcome-label {
+  display: block;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.outcome.early .outcome-label {
+  color: var(--green);
+}
+
+.outcome.late .outcome-label {
+  color: var(--brick);
+}
+
+.outcome p {
+  margin: 4px 0 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.outcome strong {
+  color: var(--ink);
 }
 
 .plan-map {
@@ -1154,8 +1271,11 @@ body:has(.proposal-dialog[open]) {
   .plan-total {
     flex-wrap: wrap;
   }
-  .plan-total small {
-    margin-left: 0;
+  .plan-total-amount {
+    margin-left: auto;
+  }
+  .plan-outcomes {
+    grid-template-columns: 1fr;
   }
 }
 
