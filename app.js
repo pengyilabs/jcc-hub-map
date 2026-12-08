@@ -7,13 +7,32 @@
   const STATUS_COLOR = {
     exists: "var(--green)",
     partial: "var(--amber)",
-    missing: "var(--brick)"
+    missing: "var(--brick)",
+    unconfirmed: "var(--faint)",
+    manual: "var(--amber)",
+    automated: "var(--green)"
   };
-  const STATUS_LABEL = {
+  const STATUS_TEXT = {
     exists: "EXISTS",
     partial: "PARTIAL",
-    missing: "MISSING"
+    missing: "MISSING",
+    unconfirmed: "UNCONFIRMED",
+    manual: "MANUAL",
+    automated: "AUTOMATED"
   };
+  const STATUS_OPTIONS = {
+    source: ["exists", "partial", "missing"],
+    retrieval: ["unconfirmed", "manual", "automated"],
+    table: ["missing", "partial", "exists"],
+    module: ["missing", "partial", "exists"]
+  };
+  const STORAGE_KEY = "jcc-path-statuses-v1";
+  let stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch (e) {
+    stored = {};
+  }
   const DOMAIN_COLOR = {
     core: "var(--slate)",
     research: "var(--violet)",
@@ -52,6 +71,50 @@
 
   const modsLabel = (mods) => (mods.includes("all") ? "all" : mods.join(" "));
 
+  function statusFor(type, id, fallback) {
+    const value = stored[type + ":" + id];
+    return STATUS_OPTIONS[type].includes(value) ? value : fallback;
+  }
+
+  function statusSelect(type, id, current, label) {
+    const options = STATUS_OPTIONS[type]
+      .map(
+        (value) =>
+          '<option value="' + value + '"' +
+          (value === current ? " selected" : "") + ">" +
+          STATUS_TEXT[value] + "</option>"
+      )
+      .join("");
+    return (
+      '<select class="status-select" data-status-type="' + type +
+      '" data-status-id="' + id + '" aria-label="Status for ' + label +
+      '" style="color:' + STATUS_COLOR[current] + '">' + options + "</select>"
+    );
+  }
+
+  function applyStatus(select, value) {
+    const card = select.closest(".card");
+    if (!card) return;
+    select.style.color = STATUS_COLOR[value];
+    const dot = card.querySelector(".dot");
+    if (dot) dot.className = "dot " + value;
+    if (select.dataset.statusType === "source" || select.dataset.statusType === "module") {
+      card.style.setProperty("--accent", STATUS_COLOR[value]);
+    }
+  }
+
+  function saveStatus(select, value) {
+    const type = select.dataset.statusType;
+    const id = select.dataset.statusId;
+    stored[type + ":" + id] = value;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+    } catch (e) {
+      /* storage can be unavailable in private mode */
+    }
+    applyStatus(select, value);
+  }
+
   function setTab(name) {
     tabs.forEach((tab) => {
       const on = tab.dataset.tab === name;
@@ -64,11 +127,12 @@
   }
 
   function cardButton(cls, type, id, accent, html) {
-    const b = document.createElement("button");
-    b.type = "button";
+    const b = document.createElement("div");
     b.className = "card " + cls;
     b.dataset.type = type;
     b.dataset.id = id;
+    b.setAttribute("role", "button");
+    b.tabIndex = 0;
     if (accent) b.style.setProperty("--accent", accent);
     b.innerHTML = html;
     return b;
@@ -77,21 +141,25 @@
   function renderSources() {
     const host = $("#sources");
     D.sources.forEach((s) => {
+      const status = statusFor("source", s.id, s.status);
       const html =
         '<span class="name">' + s.name + "</span>" +
-        '<span class="meta"><i class="dot ' + s.status + '"></i>' +
-        STATUS_LABEL[s.status] + " · " + s.runtime.toUpperCase() + "</span>";
-      host.appendChild(cardButton("source", "source", s.id, STATUS_COLOR[s.status], html));
+        '<span class="meta"><i class="dot ' + status + '"></i>' +
+        statusSelect("source", s.id, status, s.name) +
+        '<span class="runtime">· ' + s.runtime.toUpperCase() + "</span></span>";
+      host.appendChild(cardButton("source", "source", s.id, STATUS_COLOR[status], html));
     });
   }
 
   function renderRetrieval() {
     const host = $("#retrieval");
     D.sources.forEach((s) => {
+      const status = statusFor("retrieval", s.id, "unconfirmed");
       const html =
         '<span class="name">' + s.method + "</span>" +
-        '<span class="meta"><i class="dot partial"></i>' +
-        s.runtime.toUpperCase() + " · UNCONFIRMED</span>";
+        '<span class="meta"><i class="dot ' + status + '"></i>' +
+        statusSelect("retrieval", s.id, status, s.method) +
+        '<span class="runtime">· ' + s.runtime.toUpperCase() + "</span></span>";
       host.appendChild(cardButton("retrieval", "source", s.id, "var(--ochre)", html));
     });
   }
@@ -111,11 +179,14 @@
   function renderTables() {
     const host = $("#tables");
     D.tables.forEach((t) => {
+      const status = statusFor("table", t.id, "missing");
       const html =
         '<span class="t-head"><span class="t-name">' + t.name + "</span>" +
         '<span class="t-mods">' + modsLabel(t.modules) + "</span></span>" +
         '<span class="t-fields">' + t.fields + "</span>" +
-        '<span class="t-domain">' + t.domain.toUpperCase() + "</span>";
+        '<span class="t-foot"><span class="t-domain">' + t.domain.toUpperCase() + "</span>" +
+        '<span class="status-inline"><i class="dot ' + status + '"></i>' +
+        statusSelect("table", t.id, status, t.name) + "</span></span>";
       host.appendChild(cardButton("table", "table", t.id, DOMAIN_COLOR[t.domain], html));
     });
 
@@ -137,12 +208,14 @@
   function renderModules() {
     const host = $("#modules");
     D.modules.forEach((m) => {
+      const status = statusFor("module", m.id, m.status);
       const html =
         '<span class="m-num">' + m.id + "</span>" +
         '<span class="m-name">' + m.name + "</span>" +
-        '<span class="m-status"><i class="dot ' + m.status + '"></i>' +
-        m.iface + "</span>";
-      host.appendChild(cardButton("module", "module", m.id, STATUS_COLOR[m.status], html));
+        '<span class="m-iface">' + m.iface + "</span>" +
+        '<span class="m-status"><i class="dot ' + status + '"></i>' +
+        statusSelect("module", m.id, status, m.name) + "</span>";
+      host.appendChild(cardButton("module", "module", m.id, STATUS_COLOR[status], html));
     });
   }
 
@@ -278,12 +351,13 @@
 
     if (state.type === "source") {
       const s = sourceById(state.id);
+      const status = statusFor("source", s.id, s.status);
       const mods = D.modules
         .filter((m) => moduleSources(m).includes(s.id))
         .map((m) => m.id + " " + m.name);
       panel.innerHTML =
         "<h3>" + s.name + "</h3>" +
-        '<span class="badge ' + s.status + '">' + STATUS_LABEL[s.status] + "</span>" +
+        '<span class="badge ' + status + '">' + STATUS_TEXT[status] + "</span>" +
         "<p>" + s.method + " · " + s.runtime.toUpperCase() + " · persistence unconfirmed.</p>" +
         '<div class="section"><div class="label">Feeds modules</div>' + chips(mods) + "</div>";
     }
@@ -330,9 +404,25 @@
   }
 
   flow.addEventListener("click", (event) => {
+    if (event.target.closest(".status-select")) return;
     const el = event.target.closest("[data-type]");
     if (!el || !flow.contains(el)) return;
     select(el.dataset.type, el.dataset.id);
+  });
+
+  flow.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    if (event.target.closest(".status-select")) return;
+    const el = event.target.closest("[data-type]");
+    if (!el) return;
+    event.preventDefault();
+    select(el.dataset.type, el.dataset.id);
+  });
+
+  flow.addEventListener("change", (event) => {
+    const control = event.target.closest(".status-select");
+    if (!control) return;
+    saveStatus(control, control.value);
   });
 
   document.querySelector(".tabs").addEventListener("click", (event) => {

@@ -151,6 +151,11 @@ h1 {
   transform: translateY(-1px);
 }
 
+.card:focus-visible {
+  outline: 2px solid var(--slate);
+  outline-offset: 2px;
+}
+
 .source,
 .retrieval {
   border-left: 3px solid var(--accent, var(--border));
@@ -178,6 +183,42 @@ h1 {
 
 .meta.subtle { color: var(--faint); font-weight: 600; }
 
+.meta .runtime {
+  color: var(--faint);
+  font-weight: 600;
+}
+
+.status-select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-bottom: 1px dotted currentColor;
+  background-color: transparent;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 5px) calc(50% + 1px),
+    calc(100% - 1px) calc(50% + 1px);
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+  padding: 0 10px 1px 0;
+  margin: 0;
+  font: inherit;
+  font-size: 8.6px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.status-select:focus-visible {
+  outline: 2px solid var(--slate);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 .dot {
   width: 6px;
   height: 6px;
@@ -190,6 +231,9 @@ h1 {
 .dot.exists { background: var(--green); }
 .dot.partial { background: var(--amber); }
 .dot.missing { background: var(--brick); }
+.dot.unconfirmed { background: var(--faint); }
+.dot.manual { background: var(--amber); }
+.dot.automated { background: var(--green); }
 
 .digest-band {
   --accent: var(--slate);
@@ -281,6 +325,24 @@ h1 {
   color: var(--accent, var(--faint));
 }
 
+.t-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.t-foot .t-domain {
+  margin-top: 0;
+}
+
+.status-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .cross {
   display: flex;
   align-items: center;
@@ -339,11 +401,18 @@ h1 {
   letter-spacing: -0.01em;
 }
 
+.m-iface {
+  display: block;
+  margin-top: 3px;
+  font-size: 8px;
+  color: var(--faint);
+}
+
 .m-status {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 6px;
   font-size: 8.5px;
   font-weight: 700;
   letter-spacing: 0.07em;
