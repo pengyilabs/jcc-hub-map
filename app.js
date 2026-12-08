@@ -26,7 +26,11 @@
   const $ = (sel) => document.querySelector(sel);
   const flow = $("#flow");
   const panel = $("#panel");
+  const proposalHost = $("#proposal");
   const digestLayer = $("#digestLayer");
+  const tabs = document.querySelectorAll(".tab");
+  const tabPanels = { path: $("#panel-path"), proposal: $("#panel-proposal") };
+  const money = new Intl.NumberFormat("en-US");
 
   const moduleById = (id) => D.modules.find((m) => m.id === id);
   const sourceById = (id) => D.sources.find((s) => s.id === id);
@@ -47,6 +51,17 @@
     t.modules.includes("all") ? D.modules.map((m) => m.id) : t.modules;
 
   const modsLabel = (mods) => (mods.includes("all") ? "all" : mods.join(" "));
+
+  function setTab(name) {
+    tabs.forEach((tab) => {
+      const on = tab.dataset.tab === name;
+      tab.classList.toggle("is-active", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    Object.keys(tabPanels).forEach((key) => {
+      tabPanels[key].hidden = key !== name;
+    });
+  }
 
   function cardButton(cls, type, id, accent, html) {
     const b = document.createElement("button");
@@ -131,6 +146,41 @@
     });
   }
 
+  function renderProposal() {
+    const p = D.proposal;
+    const rows = p.milestones
+      .map((m) => {
+        return (
+          "<tr><td>" + m.name + "<small>" + m.sub + "</small></td>" +
+          '<td class="num old">' + p.currency + money.format(m.original) + "</td>" +
+          '<td class="num new">' + p.currency + money.format(m.proposed) + "</td></tr>"
+        );
+      })
+      .join("");
+
+    proposalHost.innerHTML =
+      '<p class="eyebrow">Proposal</p>' +
+      "<h3>Milestone plan</h3>" +
+      '<p class="proposal-note">' + p.note + "</p>" +
+      '<table class="proposal-table">' +
+        '<thead><tr><th>Milestone</th><th class="num">Original</th><th class="num">Proposed</th></tr></thead>' +
+        "<tbody>" +
+          rows +
+          '<tr class="total"><td>Total</td>' +
+            '<td class="num">' + p.currency + money.format(p.total) + "</td>" +
+            '<td class="num new">' + p.currency + money.format(p.total) + "</td>" +
+          "</tr>" +
+        "</tbody>" +
+      "</table>" +
+      '<div class="section"><div class="label">Terms</div>' +
+        '<ul class="terms">' +
+          "<li>Each milestone is paid in advance.</li>" +
+          "<li>Early finish: discuss the CNY " + money.format(p.upperRange) + " upper range.</li>" +
+          "<li>More than " + p.delayDays + " days late: final payment waived.</li>" +
+        "</ul>" +
+      "</div>";
+  }
+
   function computeActive() {
     if (!state.type) return null;
 
@@ -165,38 +215,36 @@
     return null;
   }
 
-  function list(items) {
+  function chips(items) {
     if (!items.length) return '<p class="muted">None.</p>';
-    return "<ul>" + items.map((x) => "<li>" + x + "</li>").join("") + "</ul>";
+    return (
+      '<div class="chips">' +
+      items.map((x) => '<span class="chip">' + x + "</span>").join("") +
+      "</div>"
+    );
   }
 
   function renderPanel(active) {
     if (!state.type || !active) {
       panel.innerHTML =
         "<h3>Pick a path</h3>" +
-        "<p>Select one of the ten modules to highlight the tables it reads, the sources it needs, and the digestion steps it depends on.</p>" +
+        "<p>Select one of the ten modules to highlight the tables it reads, the sources it needs, and the cleanup steps in between.</p>" +
         '<p class="hint">You can also click a table or a source. Press Esc to clear.</p>';
       return;
     }
 
     if (state.type === "module") {
       const m = moduleById(state.id);
-      const sourceNames = moduleSources(m)
-        .map((id) => sourceById(id).name)
-        .sort();
-      const tableNames = moduleTables(m)
-        .map((id) => tableById(id).name)
-        .sort();
+      const sourceNames = moduleSources(m).map((id) => sourceById(id).name);
+      const tableNames = moduleTables(m).map((id) => tableById(id).name);
 
-      let sourcesHtml = list(sourceNames);
-      if (!sourceNames.length) {
-        sourcesHtml = '<p class="muted">None — reads live metrics or NAS storage directly.</p>';
-      }
-      let tablesHtml = list(tableNames);
-      if (m.id === "08") {
-        tablesHtml =
-          '<p class="muted">All 20 curated tables, plus access_roles, audit_log and job_runs.</p>';
-      }
+      const sourcesHtml = sourceNames.length
+        ? chips(sourceNames)
+        : '<p class="muted">None — reads live metrics or NAS storage directly.</p>';
+      const tablesHtml =
+        m.id === "08"
+          ? '<p class="muted">All 20 curated tables, plus access_roles, audit_log and job_runs.</p>'
+          : chips(tableNames);
 
       panel.innerHTML =
         "<h3>" + m.id + " · " + m.name + "</h3>" +
@@ -205,24 +253,24 @@
         '<div class="counts">' +
           "<span><b>" + active.tables.size + "</b>tables</span>" +
           "<span><b>" + active.sources.size + "</b>sources</span>" +
-          "<span><b>5</b>digest steps</span>" +
+          "<span><b>5</b>steps</span>" +
         "</div>" +
         '<div class="section"><div class="label">Sources</div>' + sourcesHtml + "</div>" +
         '<div class="section"><div class="label">Tables</div>' + tablesHtml + "</div>" +
-        '<div class="section"><div class="label">Digest</div><p>All five steps: parse, extract, dedupe, digest/classify, map.</p></div>';
+        '<p class="hint">All five digestion steps run for this module.</p>';
       return;
     }
 
     if (state.type === "table") {
       const t = tableById(state.id);
-      const mods = tableModules(t).map((id) => id + " · " + moduleById(id).name);
+      const mods = tableModules(t).map((id) => id + " " + moduleById(id).name);
       const isCross = t.domain === "cross";
       panel.innerHTML =
         "<h3>" + t.name + "</h3>" +
         '<span class="badge neutral">' + (isCross ? "CROSS-CUTTING" : t.domain.toUpperCase()) + "</span>" +
         (t.fields ? "<p>" + t.fields + "</p>" : "") +
         '<div class="section"><div class="label">Read by</div>' +
-        (isCross ? '<p class="muted">All ten modules.</p>' : list(mods)) +
+        (isCross ? '<p class="muted">All ten modules.</p>' : chips(mods)) +
         "</div>";
       return;
     }
@@ -231,12 +279,12 @@
       const s = sourceById(state.id);
       const mods = D.modules
         .filter((m) => moduleSources(m).includes(s.id))
-        .map((m) => m.id + " · " + m.name);
+        .map((m) => m.id + " " + m.name);
       panel.innerHTML =
         "<h3>" + s.name + "</h3>" +
         '<span class="badge ' + s.status + '">' + STATUS_LABEL[s.status] + "</span>" +
         "<p>" + s.method + " · " + s.runtime.toUpperCase() + " · persistence unconfirmed.</p>" +
-        '<div class="section"><div class="label">Feeds modules</div>' + list(mods) + "</div>";
+        '<div class="section"><div class="label">Feeds modules</div>' + chips(mods) + "</div>";
     }
   }
 
@@ -258,7 +306,6 @@
     });
 
     digestLayer.classList.toggle("is-active", has);
-    digestLayer.classList.toggle("is-dim", false);
 
     renderPanel(active);
 
@@ -277,6 +324,7 @@
       state.type = type;
       state.id = id;
     }
+    setTab("path");
     update();
   }
 
@@ -284,6 +332,11 @@
     const el = event.target.closest("[data-type]");
     if (!el || !flow.contains(el)) return;
     select(el.dataset.type, el.dataset.id);
+  });
+
+  document.querySelector(".tabs").addEventListener("click", (event) => {
+    const tab = event.target.closest(".tab");
+    if (tab) setTab(tab.dataset.tab);
   });
 
   $("#reset").addEventListener("click", () => {
@@ -323,6 +376,8 @@
   renderDigest();
   renderTables();
   renderModules();
+  renderProposal();
   readHash();
+  setTab("path");
   update();
 })();
