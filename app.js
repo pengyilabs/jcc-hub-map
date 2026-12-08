@@ -47,8 +47,7 @@
   const panel = $("#panel");
   const proposalHost = $("#proposal");
   const digestLayer = $("#digestLayer");
-  const tabs = document.querySelectorAll(".tab");
-  const tabPanels = { path: $("#panel-path"), proposal: $("#panel-proposal") };
+  const dialog = $("#proposal-dialog");
   const money = new Intl.NumberFormat("en-US");
 
   const moduleById = (id) => D.modules.find((m) => m.id === id);
@@ -113,17 +112,6 @@
       /* storage can be unavailable in private mode */
     }
     applyStatus(select, value);
-  }
-
-  function setTab(name) {
-    tabs.forEach((tab) => {
-      const on = tab.dataset.tab === name;
-      tab.classList.toggle("is-active", on);
-      tab.setAttribute("aria-selected", on ? "true" : "false");
-    });
-    Object.keys(tabPanels).forEach((key) => {
-      tabPanels[key].hidden = key !== name;
-    });
   }
 
   function cardButton(cls, type, id, accent, html) {
@@ -232,8 +220,6 @@
       .join("");
 
     proposalHost.innerHTML =
-      '<p class="eyebrow">Proposal</p>' +
-      "<h3>Milestone plan</h3>" +
       '<p class="proposal-note">' + p.note + "</p>" +
       '<table class="proposal-table">' +
         '<thead><tr><th>Milestone</th><th class="num">Original</th><th class="num">Proposed</th></tr></thead>' +
@@ -368,6 +354,7 @@
     const has = Boolean(active);
 
     flow.classList.toggle("has-selection", has);
+    $("#reset").disabled = !has;
 
     document.querySelectorAll("[data-type]").forEach((el) => {
       let on = false;
@@ -399,7 +386,6 @@
       state.type = type;
       state.id = id;
     }
-    setTab("path");
     update();
   }
 
@@ -425,23 +411,34 @@
     saveStatus(control, control.value);
   });
 
-  document.querySelector(".tabs").addEventListener("click", (event) => {
-    const tab = event.target.closest(".tab");
-    if (tab) setTab(tab.dataset.tab);
-  });
-
   $("#reset").addEventListener("click", () => {
     state.type = null;
     state.id = null;
     update();
   });
 
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      state.type = null;
-      state.id = null;
-      update();
+  $("#open-proposal").addEventListener("click", () => {
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
     }
+  });
+
+  document.querySelectorAll("[data-close-proposal]").forEach((button) => {
+    button.addEventListener("click", () => dialog.close());
+  });
+
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (dialog.open) return;
+    state.type = null;
+    state.id = null;
+    update();
   });
 
   function readHash() {
@@ -469,6 +466,5 @@
   renderModules();
   renderProposal();
   readHash();
-  setTab("path");
   update();
 })();
