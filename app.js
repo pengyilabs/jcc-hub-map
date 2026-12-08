@@ -247,33 +247,56 @@
 
   function renderProposal() {
     const p = D.proposal;
-    const rows = p.milestones
+    const final = p.milestones[p.milestones.length - 1];
+
+    const list = (items) =>
+      "<ul>" + items.map((x) => "<li>" + x + "</li>").join("") + "</ul>";
+
+    const chips = (items, cls) =>
+      '<div class="plan-chips"><span class="chip-key">Modules</span>' +
+      items.map((x) => '<span class="chip ' + cls + '">' + x + "</span>").join("") +
+      "</div>";
+
+    const cards = p.milestones
       .map((m) => {
         return (
-          "<tr><td>" + m.name + "<small>" + m.sub + "</small></td>" +
-          '<td class="num old">' + p.currency + money.format(m.original) + "</td>" +
-          '<td class="num new">' + p.currency + money.format(m.proposed) + "</td></tr>"
+          '<article class="plan-card">' +
+            '<header class="plan-head">' +
+              '<div class="plan-title">' +
+                '<span class="plan-id">' + m.id + "</span>" +
+                "<div><h3>" + m.title + '</h3><span class="plan-date">' + m.date + "</span></div>" +
+              "</div>" +
+              '<div class="plan-money"><s>' + p.currency + money.format(m.original) + "</s><strong>" + p.currency + money.format(m.proposed) + "</strong></div>" +
+            "</header>" +
+            '<div class="plan-grid">' +
+              '<div class="plan-col theirs">' +
+                '<span class="plan-label">Their document</span>' +
+                "<h4>" + m.sub + "</h4>" +
+                list(m.theirs) +
+                chips(m.theirModules, "chip-theirs") +
+              "</div>" +
+              '<div class="plan-col ours">' +
+                '<span class="plan-label">Our proposal</span>' +
+                "<h4>" + m.ourSub + "</h4>" +
+                list(m.ours) +
+                chips(m.ourModules, "chip-ours") +
+              "</div>" +
+            "</div>" +
+          "</article>"
         );
       })
       .join("");
 
     proposalHost.innerHTML =
-      '<p class="proposal-note">' + p.note + "</p>" +
-      '<table class="proposal-table">' +
-        '<thead><tr><th>Milestone</th><th class="num">Original</th><th class="num">Proposed</th></tr></thead>' +
-        "<tbody>" +
-          rows +
-          '<tr class="total"><td>Total</td>' +
-            '<td class="num">' + p.currency + money.format(p.total) + "</td>" +
-            '<td class="num new">' + p.currency + money.format(p.total) + "</td>" +
-          "</tr>" +
-        "</tbody>" +
-      "</table>" +
+      '<p class="proposal-note">' + p.note + " The difference is sequence: their document builds first; we define and wireframe first, then build against it.</p>" +
+      '<div class="plan-list">' + cards + "</div>" +
+      '<div class="plan-total"><span>Total</span><strong>' + p.currency + money.format(p.total) + "</strong><small>M1–M3 in advance · final " + p.currency + money.format(final.proposed) + " on delivery</small></div>" +
+      '<div class="plan-map"><span class="label">Original module map</span><span>M1 · 01</span><span>M2 · 02 03 04</span><span>M3 · 05–10</span></div>' +
       '<div class="section"><div class="label">Terms</div>' +
         '<ul class="terms">' +
           "<li>M1–M3 are paid in advance, month by month.</li>" +
           "<li>Early finish: discuss the CNY " + money.format(p.upperRange) + " upper range.</li>" +
-          "<li>The final " + p.currency + money.format(p.milestones[p.milestones.length - 1].proposed) +
+          "<li>The final " + p.currency + money.format(final.proposed) +
             " is due on delivery; waived if more than " + p.delayDays + " days late.</li>" +
         "</ul>" +
       "</div>";

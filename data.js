@@ -53,10 +53,103 @@ window.JCC_DATA = {
   proposal: {
     currency: "¥",
     milestones: [
-      { name: "M1 · Dec 7–31", sub: "Foundation / Priority 1", original: 8000, proposed: 7500 },
-      { name: "M2 · Jan 2027", sub: "Research, people, finance", original: 10000, proposed: 9500 },
-      { name: "M3 · Feb 2027", sub: "Remaining areas", original: 9000, proposed: 8500 },
-      { name: "Final acceptance", sub: "By agreed end date", original: 3000, proposed: 4500 }
+      {
+        id: "M1",
+        name: "M1 · Dec 7–31",
+        title: "Foundation vs definition",
+        date: "7–31 Dec 2026",
+        sub: "Foundation / Priority 1",
+        ourSub: "Definition & data readiness",
+        original: 8000,
+        proposed: 7500,
+        theirs: [
+          "Inventory and confirm live access",
+          "Shared Hub: navigation, sign-in, live intake, scheduler, logs and approval",
+          "Portal access test and first grant procedure",
+          "Security baseline"
+        ],
+        theirModules: ["01"],
+        ours: [
+          "Scope and acceptance test for each module",
+          "Data inventory and gap analysis",
+          "Connection plan for each source and module",
+          "Architecture and security baseline",
+          "Wireframes for all ten modules",
+          "Clickable skeleton and Jan–Feb build plan"
+        ],
+        ourModules: ["01 prototype", "02–10 wireframes"]
+      },
+      {
+        id: "M2",
+        name: "M2 · Jan 2027",
+        title: "Research, people, finance vs build 01–04",
+        date: "January 2027",
+        sub: "Research, people, finance",
+        ourSub: "Build 01–04 on the wireframes",
+        original: 10000,
+        proposed: 9500,
+        theirs: [
+          "Integrated SharePoint workflows",
+          "Literature digestion and personalised distribution",
+          "Live grant dashboard, regulations and one form-preparation workflow",
+          "Calendar and notification links"
+        ],
+        theirModules: ["02", "03", "04"],
+        ours: [
+          "Finish 01 Coordination against the M1 prototype",
+          "Build 02 Research, 03 People and 04 Grants to the signed wireframes",
+          "Connect each module to shared intake, cleanup and database",
+          "Per-module acceptance test; new scope needs a change order"
+        ],
+        ourModules: ["01–04"]
+      },
+      {
+        id: "M3",
+        name: "M3 · Feb 2027",
+        title: "Remaining areas vs build 05–10",
+        date: "February 2027",
+        sub: "Remaining areas",
+        ourSub: "Build 05–10 and integrate",
+        original: 9000,
+        proposed: 8500,
+        theirs: [
+          "Events and partnerships",
+          "Four-server monitoring and agreed resource allocation",
+          "NAS registry and restore",
+          "Application readiness and commercialisation",
+          "Cross-module workflows, deployment and documented tests"
+        ],
+        theirModules: ["05", "06", "07", "08", "09", "10"],
+        ours: [
+          "Build 05 Events, 06 IT Ops, 07 Backup, 08 Cybersecurity, 09 Application Readiness and 10 Commercialisation",
+          "Cross-module workflows and notifications",
+          "Deploy to the agreed host; documented tests and runbooks",
+          "Data-quality and permission checks"
+        ],
+        ourModules: ["05–10"]
+      },
+      {
+        id: "Final",
+        name: "Final acceptance",
+        title: "Acceptance vs handover",
+        date: "By agreed end date",
+        sub: "Integrated acceptance",
+        ourSub: "Handover and acceptance",
+        original: 3000,
+        proposed: 4500,
+        theirs: [
+          "All ten area outcomes demonstrated together",
+          "Owner-approved access tests",
+          "Handover, defect resolution and source delivery"
+        ],
+        theirModules: ["All ten"],
+        ours: [
+          "All ten demonstrated on live records",
+          "Owner-approved access and permission tests",
+          "Handover, source, runbooks and defect fixes against the signed tests"
+        ],
+        ourModules: ["All ten"]
+      }
     ],
     total: 30000,
     upperRange: 35000,
