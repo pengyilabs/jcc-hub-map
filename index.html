@@ -14,7 +14,9 @@
       <h1>From modules to sources</h1>
       <p class="sub">One dashboard, ten modules. Select a module to trace its tables, cleanup, retrieval and sources.</p>
     </div>
-    <button id="reset" class="reset" type="button">Clear selection</button>
+    <button id="open-proposal" class="cta" type="button">
+      View proposal <span aria-hidden="true">→</span>
+    </button>
   </header>
 
   <main class="layout">
@@ -80,20 +82,27 @@
     </div>
 
     <aside class="panel">
-      <div class="tabs" role="tablist" aria-label="Panel view">
-        <button class="tab is-active" id="tab-path" type="button" role="tab" aria-selected="true" aria-controls="panel-path" data-tab="path">Path</button>
-        <button class="tab" id="tab-proposal" type="button" role="tab" aria-selected="false" aria-controls="panel-proposal" data-tab="proposal">Proposal</button>
+      <div class="panel-head">
+        <p class="eyebrow">Selected path</p>
+        <button id="reset" class="panel-clear" type="button" aria-label="Clear selection">Clear</button>
       </div>
-
-      <div class="tab-panel" id="panel-path" role="tabpanel" aria-labelledby="tab-path">
-        <div id="panel" aria-live="polite"></div>
-      </div>
-
-      <div class="tab-panel" id="panel-proposal" role="tabpanel" aria-labelledby="tab-proposal" hidden>
-        <div id="proposal"></div>
-      </div>
+      <div id="panel" aria-live="polite"></div>
     </aside>
   </main>
+
+  <dialog id="proposal-dialog" class="proposal-dialog" aria-labelledby="proposal-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">Proposal</p>
+        <h2 id="proposal-title">Milestone plan</h2>
+      </div>
+      <button class="dialog-close" type="button" data-close-proposal aria-label="Close proposal">&times;</button>
+    </div>
+    <div class="dialog-body" id="proposal"></div>
+    <div class="dialog-foot">
+      <button class="ghost" type="button" data-close-proposal>Close</button>
+    </div>
+  </dialog>
 
   <script src="data.js"></script>
   <script src="app.js"></script>
