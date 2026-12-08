@@ -155,7 +155,7 @@ h1 {
 
 .sources,
 .retrieval {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
 }
 
 .card {
@@ -195,7 +195,9 @@ h1 {
 .meta {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
+  row-gap: 3px;
   margin-top: 7px;
   font-size: 8.6px;
   font-weight: 700;
@@ -209,6 +211,7 @@ h1 {
 .meta .runtime {
   color: var(--faint);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .status-select {
@@ -225,6 +228,7 @@ h1 {
     calc(100% - 1px) calc(50% + 1px);
   background-size: 4px 4px, 4px 4px;
   background-repeat: no-repeat;
+  max-width: 100%;
   padding: 0 10px 1px 0;
   margin: 0;
   font: inherit;
@@ -781,14 +785,12 @@ body:has(.proposal-dialog[open]) {
 @media (max-width: 1240px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .panel { position: static; max-height: none; }
-  .sources, .retrieval { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tables { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (max-width: 900px) {
   .top { padding: 28px 20px 14px; align-items: flex-start; flex-direction: column; }
   .layout { padding: 6px 20px 40px; }
-  .sources, .retrieval { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
