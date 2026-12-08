@@ -53,15 +53,15 @@ window.JCC_DATA = {
   proposal: {
     currency: "¥",
     milestones: [
-      { name: "M1 · Dec 7–31", sub: "Foundation / Priority 1", original: 8000, proposed: 7000 },
-      { name: "M2 · Jan 2027", sub: "Research, people, finance", original: 10000, proposed: 9000 },
-      { name: "M3 · Feb 2027", sub: "Remaining areas", original: 9000, proposed: 8000 },
-      { name: "Final acceptance", sub: "By agreed end date", original: 3000, proposed: 6000 }
+      { name: "M1 · Dec 7–31", sub: "Foundation / Priority 1", original: 8000, proposed: 7500 },
+      { name: "M2 · Jan 2027", sub: "Research, people, finance", original: 10000, proposed: 9500 },
+      { name: "M3 · Feb 2027", sub: "Remaining areas", original: 9000, proposed: 8500 },
+      { name: "Final acceptance", sub: "By agreed end date", original: 3000, proposed: 4500 }
     ],
     total: 30000,
     upperRange: 35000,
     delayDays: 14,
-    note: "Same total. Shift ¥3,000 from the monthly milestones to final acceptance."
+    note: "Same total. Shift ¥1,500 from the monthly milestones to final acceptance."
   },
 
   modules: [
