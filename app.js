@@ -1,0 +1,328 @@
+(function () {
+  "use strict";
+
+  const D = window.JCC_DATA;
+  const state = { type: null, id: null };
+
+  const STATUS_COLOR = {
+    exists: "var(--green)",
+    partial: "var(--amber)",
+    missing: "var(--brick)"
+  };
+  const STATUS_LABEL = {
+    exists: "EXISTS",
+    partial: "PARTIAL",
+    missing: "MISSING"
+  };
+  const DOMAIN_COLOR = {
+    core: "var(--slate)",
+    research: "var(--violet)",
+    grants: "var(--ochre)",
+    ops: "var(--green)",
+    engagement: "var(--brick)",
+    cross: "var(--faint)"
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const flow = $("#flow");
+  const panel = $("#panel");
+  const digestLayer = $("#digestLayer");
+
+  const moduleById = (id) => D.modules.find((m) => m.id === id);
+  const sourceById = (id) => D.sources.find((s) => s.id === id);
+  const tableById = (id) => {
+    const t = D.tables.find((x) => x.id === id);
+    if (t) return t;
+    const c = D.crossCutting.find((x) => x.id === id);
+    return c ? { ...c, modules: ["all"], domain: "cross" } : null;
+  };
+
+  const moduleTables = (m) =>
+    m.tables.includes("all")
+      ? D.tables.map((t) => t.id).concat(D.crossCutting.map((t) => t.id))
+      : m.tables;
+  const moduleSources = (m) =>
+    m.sources.includes("all") ? D.sources.map((s) => s.id) : m.sources;
+  const tableModules = (t) =>
+    t.modules.includes("all") ? D.modules.map((m) => m.id) : t.modules;
+
+  const modsLabel = (mods) => (mods.includes("all") ? "all" : mods.join(" "));
+
+  function cardButton(cls, type, id, accent, html) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "card " + cls;
+    b.dataset.type = type;
+    b.dataset.id = id;
+    if (accent) b.style.setProperty("--accent", accent);
+    b.innerHTML = html;
+    return b;
+  }
+
+  function renderSources() {
+    const host = $("#sources");
+    D.sources.forEach((s) => {
+      const html =
+        '<span class="name">' + s.name + "</span>" +
+        '<span class="meta"><i class="dot ' + s.status + '"></i>' +
+        STATUS_LABEL[s.status] + " · " + s.runtime.toUpperCase() + "</span>";
+      host.appendChild(cardButton("source", "source", s.id, STATUS_COLOR[s.status], html));
+    });
+  }
+
+  function renderRetrieval() {
+    const host = $("#retrieval");
+    D.sources.forEach((s) => {
+      const html =
+        '<span class="name">' + s.method + "</span>" +
+        '<span class="meta"><i class="dot partial"></i>' +
+        s.runtime.toUpperCase() + " · UNCONFIRMED</span>";
+      host.appendChild(cardButton("retrieval", "source", s.id, "var(--ochre)", html));
+    });
+  }
+
+  function renderDigest() {
+    const host = $("#steps");
+    D.digest.forEach((d) => {
+      const el = document.createElement("div");
+      el.className = "step";
+      el.innerHTML =
+        '<i class="dot" style="background:var(--slate)"></i>' +
+        "<span>" + d.name + "<small>" + d.desc + "</small></span>";
+      host.appendChild(el);
+    });
+  }
+
+  function renderTables() {
+    const host = $("#tables");
+    D.tables.forEach((t) => {
+      const html =
+        '<span class="t-head"><span class="t-name">' + t.name + "</span>" +
+        '<span class="t-mods">' + modsLabel(t.modules) + "</span></span>" +
+        '<span class="t-fields">' + t.fields + "</span>" +
+        '<span class="t-domain">' + t.domain.toUpperCase() + "</span>";
+      host.appendChild(cardButton("table", "table", t.id, DOMAIN_COLOR[t.domain], html));
+    });
+
+    const cross = $("#cross");
+    const lead = document.createElement("span");
+    lead.textContent = "Cross-cutting:";
+    cross.appendChild(lead);
+    D.crossCutting.forEach((c) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.dataset.type = "table";
+      b.dataset.id = c.id;
+      b.innerHTML = c.name;
+      cross.appendChild(b);
+    });
+  }
+
+  function renderModules() {
+    const host = $("#modules");
+    D.modules.forEach((m) => {
+      const html =
+        '<span class="m-num">' + m.id + "</span>" +
+        '<span class="m-name">' + m.name + "</span>" +
+        '<span class="m-status"><i class="dot ' + m.status + '"></i>' +
+        m.iface + "</span>";
+      host.appendChild(cardButton("module", "module", m.id, STATUS_COLOR[m.status], html));
+    });
+  }
+
+  function computeActive() {
+    if (!state.type) return null;
+
+    if (state.type === "module") {
+      const m = moduleById(state.id);
+      if (!m) return null;
+      return {
+        modules: new Set([m.id]),
+        tables: new Set(moduleTables(m)),
+        sources: new Set(moduleSources(m))
+      };
+    }
+
+    if (state.type === "table") {
+      const t = tableById(state.id);
+      if (!t) return null;
+      const mods = tableModules(t);
+      const sources = new Set();
+      mods.forEach((id) => moduleSources(moduleById(id)).forEach((s) => sources.add(s)));
+      return { modules: new Set(mods), tables: new Set([t.id]), sources };
+    }
+
+    if (state.type === "source") {
+      const mods = D.modules
+        .filter((m) => moduleSources(m).includes(state.id))
+        .map((m) => m.id);
+      const tables = new Set();
+      mods.forEach((id) => moduleTables(moduleById(id)).forEach((t) => tables.add(t)));
+      return { modules: new Set(mods), tables, sources: new Set([state.id]) };
+    }
+
+    return null;
+  }
+
+  function list(items) {
+    if (!items.length) return '<p class="muted">None.</p>';
+    return "<ul>" + items.map((x) => "<li>" + x + "</li>").join("") + "</ul>";
+  }
+
+  function renderPanel(active) {
+    if (!state.type || !active) {
+      panel.innerHTML =
+        "<h3>Pick a path</h3>" +
+        "<p>Select one of the ten modules to highlight the tables it reads, the sources it needs, and the digestion steps it depends on.</p>" +
+        '<p class="hint">You can also click a table or a source. Press Esc to clear.</p>';
+      return;
+    }
+
+    if (state.type === "module") {
+      const m = moduleById(state.id);
+      const sourceNames = moduleSources(m)
+        .map((id) => sourceById(id).name)
+        .sort();
+      const tableNames = moduleTables(m)
+        .map((id) => tableById(id).name)
+        .sort();
+
+      let sourcesHtml = list(sourceNames);
+      if (!sourceNames.length) {
+        sourcesHtml = '<p class="muted">None — reads live metrics or NAS storage directly.</p>';
+      }
+      let tablesHtml = list(tableNames);
+      if (m.id === "08") {
+        tablesHtml =
+          '<p class="muted">All 20 curated tables, plus access_roles, audit_log and job_runs.</p>';
+      }
+
+      panel.innerHTML =
+        "<h3>" + m.id + " · " + m.name + "</h3>" +
+        '<span class="badge ' + m.status + '">' + m.iface + "</span>" +
+        "<p>" + m.note + "</p>" +
+        '<div class="counts">' +
+          "<span><b>" + active.tables.size + "</b>tables</span>" +
+          "<span><b>" + active.sources.size + "</b>sources</span>" +
+          "<span><b>5</b>digest steps</span>" +
+        "</div>" +
+        '<div class="section"><div class="label">Sources</div>' + sourcesHtml + "</div>" +
+        '<div class="section"><div class="label">Tables</div>' + tablesHtml + "</div>" +
+        '<div class="section"><div class="label">Digest</div><p>All five steps: parse, extract, dedupe, digest/classify, map.</p></div>';
+      return;
+    }
+
+    if (state.type === "table") {
+      const t = tableById(state.id);
+      const mods = tableModules(t).map((id) => id + " · " + moduleById(id).name);
+      const isCross = t.domain === "cross";
+      panel.innerHTML =
+        "<h3>" + t.name + "</h3>" +
+        '<span class="badge neutral">' + (isCross ? "CROSS-CUTTING" : t.domain.toUpperCase()) + "</span>" +
+        (t.fields ? "<p>" + t.fields + "</p>" : "") +
+        '<div class="section"><div class="label">Read by</div>' +
+        (isCross ? '<p class="muted">All ten modules.</p>' : list(mods)) +
+        "</div>";
+      return;
+    }
+
+    if (state.type === "source") {
+      const s = sourceById(state.id);
+      const mods = D.modules
+        .filter((m) => moduleSources(m).includes(s.id))
+        .map((m) => m.id + " · " + m.name);
+      panel.innerHTML =
+        "<h3>" + s.name + "</h3>" +
+        '<span class="badge ' + s.status + '">' + STATUS_LABEL[s.status] + "</span>" +
+        "<p>" + s.method + " · " + s.runtime.toUpperCase() + " · persistence unconfirmed.</p>" +
+        '<div class="section"><div class="label">Feeds modules</div>' + list(mods) + "</div>";
+    }
+  }
+
+  function update() {
+    const active = computeActive();
+    const has = Boolean(active);
+
+    flow.classList.toggle("has-selection", has);
+
+    document.querySelectorAll("[data-type]").forEach((el) => {
+      let on = false;
+      if (has) {
+        if (el.dataset.type === "source") on = active.sources.has(el.dataset.id);
+        if (el.dataset.type === "table") on = active.tables.has(el.dataset.id);
+        if (el.dataset.type === "module") on = active.modules.has(el.dataset.id);
+      }
+      el.classList.toggle("is-active", has && on);
+      el.classList.toggle("is-dim", has && !on);
+    });
+
+    digestLayer.classList.toggle("is-active", has);
+    digestLayer.classList.toggle("is-dim", false);
+
+    renderPanel(active);
+
+    if (state.type) {
+      history.replaceState(null, "", "#" + state.type + ":" + state.id);
+    } else {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  }
+
+  function select(type, id) {
+    if (state.type === type && state.id === id) {
+      state.type = null;
+      state.id = null;
+    } else {
+      state.type = type;
+      state.id = id;
+    }
+    update();
+  }
+
+  flow.addEventListener("click", (event) => {
+    const el = event.target.closest("[data-type]");
+    if (!el || !flow.contains(el)) return;
+    select(el.dataset.type, el.dataset.id);
+  });
+
+  $("#reset").addEventListener("click", () => {
+    state.type = null;
+    state.id = null;
+    update();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      state.type = null;
+      state.id = null;
+      update();
+    }
+  });
+
+  function readHash() {
+    const raw = location.hash.replace(/^#/, "");
+    if (!raw) return;
+    const parts = raw.split(":");
+    if (parts.length !== 2) return;
+    const [type, id] = parts;
+    if (type === "module" && moduleById(id)) {
+      state.type = "module";
+      state.id = id;
+    } else if (type === "source" && sourceById(id)) {
+      state.type = "source";
+      state.id = id;
+    } else if (type === "table" && tableById(id)) {
+      state.type = "table";
+      state.id = id;
+    }
+  }
+
+  renderSources();
+  renderRetrieval();
+  renderDigest();
+  renderTables();
+  renderModules();
+  readHash();
+  update();
+})();

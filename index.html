@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JCC Hub — interactive map</title>
+  <meta name="description" content="Interactive map of the JCC Hub: sources, retrieval, cleanup and digestion, curated tables and ten modules.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-copy">
+      <p class="eyebrow">JCC Hub · interactive map</p>
+      <h1>From sources to modules</h1>
+      <p class="sub">Select a module, a table or a source to see the exact path it depends on.</p>
+    </div>
+    <button id="reset" class="reset" type="button">Clear selection</button>
+  </header>
+
+  <main class="layout">
+    <div class="flow" id="flow">
+      <section class="layer">
+        <div class="layer-head">
+          <span class="num">01</span>
+          <h2>Authorised sources</h2>
+          <p>Their “shared intake” — where information originates.</p>
+        </div>
+        <div class="grid sources" id="sources"></div>
+      </section>
+
+      <section class="layer">
+        <div class="layer-head">
+          <span class="num">02</span>
+          <h2>Retrieval · cloud &amp; local workers</h2>
+          <p>All manual today — no automation is confirmed.</p>
+        </div>
+        <div class="grid retrieval" id="retrieval"></div>
+      </section>
+
+      <section class="layer">
+        <div class="layer-head">
+          <span class="num">03</span>
+          <h2>Cleanup / digestion</h2>
+          <p>Normalise, analyse, then map to the schema.</p>
+        </div>
+        <div class="digest-band" id="digestLayer">
+          <div class="steps" id="steps"></div>
+          <p class="digest-note">All five steps run for every module. Raw copies stay on the NAS; cleaned records go to the database.</p>
+        </div>
+      </section>
+
+      <section class="layer">
+        <div class="layer-head">
+          <span class="num">04</span>
+          <h2>Storage / database · curated tables</h2>
+          <p>Not present in Figure 1 — the gap. Module numbers show who reads each table.</p>
+        </div>
+        <div class="tables" id="tables"></div>
+        <div class="cross" id="cross"></div>
+      </section>
+
+      <section class="layer">
+        <div class="layer-head">
+          <span class="num">05</span>
+          <h2>Ten dashboards</h2>
+          <p>Each module reads the same store, not its own copy.</p>
+        </div>
+        <div class="modules" id="modules"></div>
+      </section>
+
+      <footer class="legend">
+        <span><i class="dot exists"></i> exists</span>
+        <span><i class="dot partial"></i> partial</span>
+        <span><i class="dot missing"></i> missing</span>
+        <span class="sep"></span>
+        <span>click a card to trace its path</span>
+        <span class="sep"></span>
+        <span>Esc clears</span>
+      </footer>
+    </div>
+
+    <aside class="panel" aria-live="polite">
+      <p class="eyebrow">Selected path</p>
+      <div id="panel"></div>
+    </aside>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
