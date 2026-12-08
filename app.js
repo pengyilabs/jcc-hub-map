@@ -48,6 +48,7 @@
   const proposalHost = $("#proposal");
   const digestLayer = $("#digestLayer");
   const dialog = $("#proposal-dialog");
+  const traceBar = $("#trace-bar");
   const money = new Intl.NumberFormat("en-US");
 
   const moduleById = (id) => D.modules.find((m) => m.id === id);
@@ -97,9 +98,6 @@
     select.style.color = STATUS_COLOR[value];
     const dot = card.querySelector(".dot");
     if (dot) dot.className = "dot " + value;
-    if (select.dataset.statusType === "source" || select.dataset.statusType === "module") {
-      card.style.setProperty("--accent", STATUS_COLOR[value]);
-    }
   }
 
   function saveStatus(select, value) {
@@ -112,6 +110,46 @@
       /* storage can be unavailable in private mode */
     }
     applyStatus(select, value);
+  }
+
+  function traceStep(text) {
+    return '<span class="trace-arrow">→</span><span class="trace-step">' + text + "</span>";
+  }
+
+  function renderTrace(active) {
+    if (!active) {
+      traceBar.hidden = true;
+      traceBar.innerHTML = "";
+      return;
+    }
+
+    traceBar.hidden = false;
+    let html = '<span class="trace-kicker">Tracing</span>';
+
+    if (state.type === "module") {
+      const m = moduleById(state.id);
+      html += '<strong class="trace-name">' + m.id + " · " + m.name + "</strong>";
+      html += traceStep(active.tables.size + " tables");
+      html += traceStep(D.digest.length + " steps");
+      if (active.sources.size) {
+        html += traceStep(active.sources.size + " workers");
+        html += traceStep(active.sources.size + " sources");
+      } else {
+        html += traceStep("live / storage");
+      }
+    } else if (state.type === "table") {
+      const t = tableById(state.id);
+      html += '<strong class="trace-name">table ' + t.name + "</strong>";
+      html += traceStep(active.modules.size + " modules");
+      html += traceStep(active.sources.size + " sources");
+    } else if (state.type === "source") {
+      const s = sourceById(state.id);
+      html += '<strong class="trace-name">' + s.name + "</strong>";
+      html += traceStep(active.modules.size + " modules");
+      html += traceStep(active.tables.size + " tables");
+    }
+
+    traceBar.innerHTML = html;
   }
 
   function cardButton(cls, type, id, accent, html) {
@@ -135,7 +173,7 @@
         '<span class="meta"><i class="dot ' + status + '"></i>' +
         statusSelect("source", s.id, status, s.name) +
         '<span class="runtime">· ' + s.runtime.toUpperCase() + "</span></span>";
-      host.appendChild(cardButton("source", "source", s.id, STATUS_COLOR[status], html));
+      host.appendChild(cardButton("source", "source", s.id, null, html));
     });
   }
 
@@ -148,7 +186,7 @@
         '<span class="meta"><i class="dot ' + status + '"></i>' +
         statusSelect("retrieval", s.id, status, s.method) +
         '<span class="runtime">· ' + s.runtime.toUpperCase() + "</span></span>";
-      host.appendChild(cardButton("retrieval", "source", s.id, "var(--ochre)", html));
+      host.appendChild(cardButton("retrieval", "source", s.id, null, html));
     });
   }
 
@@ -203,7 +241,7 @@
         '<span class="m-iface">' + m.iface + "</span>" +
         '<span class="m-status"><i class="dot ' + status + '"></i>' +
         statusSelect("module", m.id, status, m.name) + "</span>";
-      host.appendChild(cardButton("module", "module", m.id, STATUS_COLOR[status], html));
+      host.appendChild(cardButton("module", "module", m.id, null, html));
     });
   }
 
@@ -370,6 +408,7 @@
     digestLayer.classList.toggle("is-active", has);
 
     renderPanel(active);
+    renderTrace(active);
 
     if (state.type) {
       history.replaceState(null, "", "#" + state.type + ":" + state.id);
