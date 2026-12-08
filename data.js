@@ -50,6 +50,20 @@ window.JCC_DATA = {
     { id: "job_runs", name: "job_runs", fields: "job · status · started · finished" }
   ],
 
+  proposal: {
+    currency: "¥",
+    milestones: [
+      { name: "M1 · Dec 7–31", sub: "Foundation / Priority 1", original: 8000, proposed: 7000 },
+      { name: "M2 · Jan 2027", sub: "Research, people, finance", original: 10000, proposed: 9000 },
+      { name: "M3 · Feb 2027", sub: "Remaining areas", original: 9000, proposed: 8000 },
+      { name: "Final acceptance", sub: "By agreed end date", original: 3000, proposed: 6000 }
+    ],
+    total: 30000,
+    upperRange: 35000,
+    delayDays: 14,
+    note: "Same total. Shift ¥3,000 from the monthly milestones to final acceptance."
+  },
+
   modules: [
     { id: "01", name: "Coordination", status: "partial", iface: "Static prototype",
       sources: ["email","wechat","calendar"],

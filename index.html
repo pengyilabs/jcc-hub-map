@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>JCC Hub — interactive map</title>
-  <meta name="description" content="Interactive map of the JCC Hub: sources, retrieval, cleanup and digestion, curated tables and ten modules.">
+  <meta name="description" content="Interactive map of the JCC Hub: one dashboard with ten modules, backed by curated tables, cleanup, retrieval and authorised sources.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="top">
     <div class="top-copy">
       <p class="eyebrow">JCC Hub · interactive map</p>
-      <h1>From sources to modules</h1>
-      <p class="sub">Select a module, a table or a source to see the exact path it depends on.</p>
+      <h1>From modules to sources</h1>
+      <p class="sub">One dashboard, ten modules. Select a module to trace its tables, cleanup, retrieval and sources.</p>
     </div>
     <button id="reset" class="reset" type="button">Clear selection</button>
   </header>
@@ -22,19 +22,20 @@
       <section class="layer">
         <div class="layer-head">
           <span class="num">01</span>
-          <h2>Authorised sources</h2>
-          <p>Their “shared intake” — where information originates.</p>
+          <h2>One dashboard · ten modules</h2>
+          <p>Each module reads the same store, not its own copy.</p>
         </div>
-        <div class="grid sources" id="sources"></div>
+        <div class="modules" id="modules"></div>
       </section>
 
       <section class="layer">
         <div class="layer-head">
           <span class="num">02</span>
-          <h2>Retrieval · cloud &amp; local workers</h2>
-          <p>All manual today — no automation is confirmed.</p>
+          <h2>Storage / database · curated tables</h2>
+          <p>Not present in Figure 1 — the gap. Module numbers show who reads each table.</p>
         </div>
-        <div class="grid retrieval" id="retrieval"></div>
+        <div class="tables" id="tables"></div>
+        <div class="cross" id="cross"></div>
       </section>
 
       <section class="layer">
@@ -52,20 +53,19 @@
       <section class="layer">
         <div class="layer-head">
           <span class="num">04</span>
-          <h2>Storage / database · curated tables</h2>
-          <p>Not present in Figure 1 — the gap. Module numbers show who reads each table.</p>
+          <h2>Retrieval · cloud &amp; local workers</h2>
+          <p>All manual today — no automation is confirmed.</p>
         </div>
-        <div class="tables" id="tables"></div>
-        <div class="cross" id="cross"></div>
+        <div class="grid retrieval" id="retrieval"></div>
       </section>
 
       <section class="layer">
         <div class="layer-head">
           <span class="num">05</span>
-          <h2>Ten dashboards</h2>
-          <p>Each module reads the same store, not its own copy.</p>
+          <h2>Authorised sources</h2>
+          <p>Their “shared intake” — where information originates.</p>
         </div>
-        <div class="modules" id="modules"></div>
+        <div class="grid sources" id="sources"></div>
       </section>
 
       <footer class="legend">
@@ -79,9 +79,19 @@
       </footer>
     </div>
 
-    <aside class="panel" aria-live="polite">
-      <p class="eyebrow">Selected path</p>
-      <div id="panel"></div>
+    <aside class="panel">
+      <div class="tabs" role="tablist" aria-label="Panel view">
+        <button class="tab is-active" id="tab-path" type="button" role="tab" aria-selected="true" aria-controls="panel-path" data-tab="path">Path</button>
+        <button class="tab" id="tab-proposal" type="button" role="tab" aria-selected="false" aria-controls="panel-proposal" data-tab="proposal">Proposal</button>
+      </div>
+
+      <div class="tab-panel" id="panel-path" role="tabpanel" aria-labelledby="tab-path">
+        <div id="panel" aria-live="polite"></div>
+      </div>
+
+      <div class="tab-panel" id="panel-proposal" role="tabpanel" aria-labelledby="tab-proposal" hidden>
+        <div id="proposal"></div>
+      </div>
     </aside>
   </main>
 
