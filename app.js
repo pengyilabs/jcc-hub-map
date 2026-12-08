@@ -174,9 +174,10 @@
       "</table>" +
       '<div class="section"><div class="label">Terms</div>' +
         '<ul class="terms">' +
-          "<li>Each milestone is paid in advance.</li>" +
+          "<li>M1–M3 are paid in advance, month by month.</li>" +
           "<li>Early finish: discuss the CNY " + money.format(p.upperRange) + " upper range.</li>" +
-          "<li>More than " + p.delayDays + " days late: final payment waived.</li>" +
+          "<li>The final " + p.currency + money.format(p.milestones[p.milestones.length - 1].proposed) +
+            " is due on delivery; waived if more than " + p.delayDays + " days late.</li>" +
         "</ul>" +
       "</div>";
   }
