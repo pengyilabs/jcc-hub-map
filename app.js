@@ -266,9 +266,12 @@
                 '<span class="plan-id">' + m.id + "</span>" +
                 "<div><h3>" + m.title + '</h3><span class="plan-date">' + m.date + "</span></div>" +
               "</div>" +
-              '<div class="plan-money"><s>' + p.currency + money.format(m.original) + "</s><strong>" + p.currency + money.format(m.proposed) + "</strong></div>" +
+              '<div class="plan-head-right">' +
+                '<button class="plan-toggle" type="button" aria-expanded="true" aria-controls="plan-body-' + m.id + '" data-plan-toggle="' + m.id + '" aria-label="Toggle milestone scope"><span class="chev">▾</span></button>' +
+                '<div class="plan-money"><s>' + p.currency + money.format(m.original) + "</s><strong>" + p.currency + money.format(m.proposed) + "</strong></div>" +
+              "</div>" +
             "</header>" +
-            '<div class="plan-grid">' +
+            '<div class="plan-grid" id="plan-body-' + m.id + '">' +
               '<div class="plan-col theirs">' +
                 '<span class="plan-label">Their document</span>' +
                 "<h4>" + m.sub + "</h4>" +
@@ -289,15 +292,19 @@
 
     proposalHost.innerHTML =
       '<p class="proposal-note">' + p.note + " The difference is sequence: their document builds first; we define and wireframe first, then build against it.</p>" +
+      '<div class="plan-toolbar"><span class="plan-toolbar-label">Four milestones</span><button type="button" class="ghost plan-all" data-plan-all>Collapse all</button></div>' +
       '<div class="plan-list">' + cards + "</div>" +
-      '<div class="plan-total"><span>Total</span><strong>' + p.currency + money.format(p.total) + "</strong><small>M1–M3 in advance · final " + p.currency + money.format(final.proposed) + " on delivery</small></div>" +
+      '<div class="plan-total"><span class="plan-total-label">Total</span><span class="plan-total-note">M1–M3 in advance · final ' + p.currency + money.format(final.proposed) + ' on delivery</span><strong class="plan-total-amount">' + p.currency + money.format(p.total) + "</strong></div>" +
+      '<div class="plan-outcomes">' +
+        '<div class="outcome early"><span class="outcome-label">Finish by ' + p.targetDate + '</span><p>Discuss the <strong>CNY 35,000</strong> upper range — a <strong>CNY 5,000</strong> uplift.</p></div>' +
+        '<div class="outcome late"><span class="outcome-label">Not delivered by ' + p.deadline + '</span><p>The final <strong>' + p.currency + money.format(final.proposed) + "</strong> is waived.</p></div>" +
+      "</div>" +
       '<div class="plan-map"><span class="label">Original module map</span><span>M1 · 01</span><span>M2 · 02 03 04</span><span>M3 · 05–10</span></div>' +
       '<div class="section"><div class="label">Terms</div>' +
         '<ul class="terms">' +
           "<li>M1–M3 are paid in advance, month by month.</li>" +
-          "<li>Early finish: discuss the CNY " + money.format(p.upperRange) + " upper range.</li>" +
-          "<li>The final " + p.currency + money.format(final.proposed) +
-            " is due on delivery; waived if more than " + p.delayDays + " days late.</li>" +
+          "<li>Final " + p.currency + money.format(final.proposed) + " is due on delivery by " + p.deadline + ".</li>" +
+          "<li>The fixed total is " + p.currency + money.format(p.total) + "; the upper range is CNY " + money.format(p.upperRange) + ".</li>" +
         "</ul>" +
       "</div>";
   }
@@ -527,6 +534,37 @@
   renderTables();
   renderModules();
   renderProposal();
+
+  function syncPlanAll() {
+    const cards = Array.from(proposalHost.querySelectorAll(".plan-card"));
+    const allCollapsed =
+      cards.length > 0 && cards.every((card) => card.classList.contains("is-collapsed"));
+    const button = proposalHost.querySelector("[data-plan-all]");
+    if (button) button.textContent = allCollapsed ? "Expand all" : "Collapse all";
+  }
+
+  proposalHost.addEventListener("click", (event) => {
+    const all = event.target.closest("[data-plan-all]");
+    if (all) {
+      const cards = Array.from(proposalHost.querySelectorAll(".plan-card"));
+      const collapse = !cards.every((card) => card.classList.contains("is-collapsed"));
+      cards.forEach((card) => card.classList.toggle("is-collapsed", collapse));
+      proposalHost.querySelectorAll("[data-plan-toggle]").forEach((button) => {
+        button.setAttribute("aria-expanded", String(!collapse));
+      });
+      syncPlanAll();
+      return;
+    }
+
+    const toggle = event.target.closest("[data-plan-toggle]");
+    if (!toggle) return;
+    const card = toggle.closest(".plan-card");
+    if (!card) return;
+    const collapsed = card.classList.toggle("is-collapsed");
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    syncPlanAll();
+  });
+
   readHash();
   update();
 })();

@@ -154,6 +154,8 @@ window.JCC_DATA = {
     total: 30000,
     upperRange: 35000,
     delayDays: 14,
+    targetDate: "28 Feb 2027",
+    deadline: "14 Mar 2027",
     note: "Same total. Shift ¥1,500 from the monthly milestones to final acceptance."
   },
 
